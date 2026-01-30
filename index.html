@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Inibuilds A300 Interactive Checklist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d12" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' ry='20' fill='%233fa9f5'/%3E%3Ctext x='50' y='58' font-size='42' text-anchor='middle' fill='white' font-family='Segoe UI, system-ui'%3EA3%3C/text%3E%3C/svg%3E">
+
+<style>
+:root {
+  --bg: #0b0d12;
+  --bg-panel: #151823;
+  --accent: #3fa9f5;
+  --accent-soft: rgba(63,169,245,0.2);
+  --text: #f5f7ff;
+  --muted: #9aa0b5;
+  --border: #262a3a;
+  --good: #4caf50;
+  --warn: #ffb300;
+  --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 1.5rem;
+  font-family: var(--font-main);
+  background: radial-gradient(circle at top, #151a26 0, #05060a 55%, #020308 100%);
+  color: var(--text);
+}
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.subtitle {
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.checklist-container {
+  max-width: 980px;
+  margin: 0 auto 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Phase card */
+.phase {
+  background: linear-gradient(135deg, rgba(21,24,35,0.98), rgba(10,12,20,0.98));
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.phase:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(0,0,0,0.55);
+  border-color: rgba(63,169,245,0.4);
+}
+
+/* Header */
+.phase-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  background: radial-gradient(circle at left, rgba(63,169,245,0.18), transparent 55%);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.phase-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.phase-title {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.phase-subtitle {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.phase-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 8px rgba(255,179,0,0.7);
+}
+.status-dot.complete {
+  background: var(--good);
+  box-shadow: 0 0 8px rgba(76,175,80,0.7);
+}
+.phase-toggle-icon {
+  font-size: 0.9rem;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.phase.collapsed .phase-toggle-icon {
+  transform: rotate(-90deg);
+}
+
+/* Animated body */
+.phase-body {
+  padding: 0.75rem 1rem 0.9rem;
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) minmax(0,1.2fr);
+  gap: 0.5rem 1rem;
+  max-height: 2000px;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    max-height 0.25s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.phase.collapsed .phase-body {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-4px);
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+/* Footer */
+.phase-footer {
+  padding: 0.5rem 1rem 0.75rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  border-top: 1px solid rgba(255,255,255,0.03);
+  background: radial-gradient(circle at right, rgba(63,169,245,0.08), transparent 55%);
+}
+.btn {
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(10,12,20,0.9);
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.btn:hover {
+  background: rgba(63,169,245,0.12);
+  color: var(--text);
+  border-color: rgba(63,169,245,0.7);
+  transform: translateY(-0.5px);
+}
+.btn-primary {
+  color: var(--accent);
+  border-color: rgba(63,169,245,0.7);
+}
+.btn-primary:hover {
+  background: rgba(63,169,245,0.18);
+  color: var(--text);
+}
+
+/* Items */
+.item-row { display: contents; }
+.item-left, .item-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.03);
+}
+.item-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+.item-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.item-text { white-space: nowrap; }
+.item-action {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.item-checked .item-text,
+.item-checked .item-action {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+/* Info blocks */
+.info-block {
+  grid-column: 1 / -1;
+  border-radius: 6px;
+  border: 1px solid rgba(63,169,245,0.35);
+  background: rgba(10,12,20,0.85);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.info-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--accent);
+}
+.info-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+}
+.info-toggle {
+  font-size: 0.8rem;
+}
+.info-content {
+  margin-top: 0.35rem;
+  display: none;
+}
+.info-block.expanded .info-content {
+  display: block;
+}
+
+/* Callouts & separators */
+.callout-row {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-style: italic;
+  padding: 0.2rem 0;
+}
+.hr-separator {
+  grid-column: 1 / -1;
+  border: none;
+  border-top: 1px dashed rgba(255,255,255,0.06);
+  margin: 0.3rem 0 0.4rem;
+}
+
+/* Mobile */
+@media (max-width: 780px) {
+  body {
+    padding: 1rem 0.75rem 1.25rem;
+  }
+  h1 {
+    font-size: 1.3rem;
+  }
+  .subtitle {
+    font-size: 0.85rem;
+  }
+  .checklist-container {
+    gap: 0.75rem;
+  }
+  .phase-header {
+    padding: 0.7rem 0.8rem;
+  }
+  .phase-body {
+    grid-template-columns: minmax(0,1fr);
+    padding: 0.6rem 0.8rem 0.7rem;
+  }
+  .item-left, .item-right {
+    padding: 0.2rem 0;
+  }
+  .item-text {
+    white-space: normal;
+  }
+  .item-action {
+    font-size: 0.75rem;
+  }
+  .btn {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.7rem;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="checklist-container">
+    <h1>Inibuilds A300 Interactive Checklist</h1>
+    <div class="subtitle">Cold &amp; Dark → Shutdown</div>
+
+    <!-- ========================================================= -->
+    <!-- PHASE 1 — COCKPIT PREPARATION -->
+    <!-- ========================================================= -->
+    <section class="phase">
+      <header class="phase-header">
+        <div class="phase-title-group">
+          <div class="phase-title">Cockpit Preparation</div>
+          <div class="phase-subtitle">EFB setup, safety, and initial cockpit state</div>
+        </div>
+        <div class="phase-status">
+          <span class="status-dot"></span>
+          <span class="phase-toggle-icon">▶</span>
+        </div>
+      </header>
+
+      <div class="phase-body">
+
+        <div class="info-block">
+          <div class="info-header">
+            <span class="info-title">Info · Cockpit preparation context</span>
+            <span class="info-toggle">+</span>
+          </div>
+          <div class="info-content">
+            <div>Based on JayDee’s A300-600 checklist &amp; procedures for MSFS, optimized for single-pilot sim operation.</div>
+          </div>
+        </div>
+
+        <div class="callout-row">EFB Setup</div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Ground Equipment</span></label></div><div class="item-right"><span class="item-action">AS REQ / DES</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">SimBrief Import</span></label></div><div class="item-right"><span class="item-action">AS DES</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Payload / Fuel</span></label></div><div class="item-right"><span class="item-action">AS DES</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">EFB Settings</span></label></div><div class="item-right"><span class="item-action">AS REQ / DES</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Throttle Calibration</span></label></div><div class="item-right"><span class="item-action">CHECK</span></div></div>
+
+        <div class="callout-row">Safety Check</div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">WX Radar</span></label></div><div class="item-right"><span class="item-action">OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Transponder</span></label></div><div class="item-right"><span class="item-action">STBY</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Parking Brake</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Fuel Levers</span></label></div><div class="item-right"><span class="item-action">OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Throttle Levers</span></label></div><div class="item-right"><span class="item-action">IDLE</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Reverse Levers</span></label></div><div class="item-right"><span class="item-action">STOWED</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Flap Lever</span></label></div><div class="item-right"><span class="item-action">IN AGREEMENT</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Landing Gear Lever</span></label></div><div class="item-right"><span class="item-action">DOWN</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Ignition</span></label></div><div class="item-right"><span class="item-action">OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Electrical Hyd Pump</span></label></div><div class="item-right"><span class="item-action">OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Wipers</span></label></div><div class="item-right"><span class="item-action">BOTH OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Fuel Pumps</span></label></div><div class="item-right"><span class="item-action">ALL OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Probe Heat</span></label></div><div class="item-right"><span class="item-action">ALL OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Engine Fire Handles</span></label></div><div class="item-right"><span class="item-action">UP / WIRED</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">APU Fire Handle</span></label></div><div class="item-right"><span class="item-action">UP / WIRED</span></div></div>
+
+      </div>
+
+      <footer class="phase-footer">
+        <button class="btn phase-reset">Reset Section</button>
+        <button class="btn btn-primary phase-complete">Mark Complete</button>
+      </footer>
+    </section>
+	<!-- ========================================================= -->
+    <!-- PHASE 2 — POWER UP -->
+    <!-- ========================================================= -->
+    <section class="phase">
+      <header class="phase-header">
+        <div class="phase-title-group">
+          <div class="phase-title">Power Up</div>
+          <div class="phase-subtitle">Batteries, APU, and initial electrical setup</div>
+        </div>
+        <div class="phase-status">
+          <span class="status-dot"></span>
+          <span class="phase-toggle-icon">▶</span>
+        </div>
+      </header>
+
+      <div class="phase-body">
+
+        <div class="info-block">
+          <div class="info-header">
+            <span class="info-title">Info · Power-up notes</span>
+            <span class="info-toggle">+</span>
+          </div>
+          <div class="info-content">
+            <div>APU start sequence: APU MASTER → ON, then APU START → ON. Monitor ECAM APU page.</div>
+          </div>
+        </div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Battery Voltage</span></label></div><div class="item-right"><span class="item-action">CHECK</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Batteries 1/2/3</span></label></div><div class="item-right"><span class="item-action">ON (successively)</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">External Power</span></label></div><div class="item-right"><span class="item-action">AS AVAIL</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">APU Master</span></label></div><div class="item-right"><span class="item-action">ON</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">APU Start</span></label></div><div class="item-right"><span class="item-action">ON</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">APU GEN</span></label></div><div class="item-right"><span class="item-action">ON</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">APU Bleed</span></label></div><div class="item-right"><span class="item-action">ON</span></div></div>
+
+      </div>
+
+      <footer class="phase-footer">
+        <button class="btn phase-reset">Reset Section</button>
+        <button class="btn btn-primary phase-complete">Mark Complete</button>
+      </footer>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PHASE 3 — RESUME COCKPIT PREPARATION -->
+    <!-- ========================================================= -->
+    <section class="phase">
+      <header class="phase-header">
+        <div class="phase-title-group">
+          <div class="phase-title">Resume Cockpit Preparation</div>
+          <div class="phase-subtitle">Glare shield, main panel, pedestal checks</div>
+        </div>
+        <div class="phase-status">
+          <span class="status-dot"></span>
+          <span class="phase-toggle-icon">▶</span>
+        </div>
+      </header>
+
+      <div class="phase-body">
+
+        <div class="info-block">
+          <div class="info-header">
+            <span class="info-title">Info · EFIS &amp; FCU setup</span>
+            <span class="info-toggle">+</span>
+          </div>
+          <div class="info-content">
+            <div>Ensure V2 is set, FD on, NAV/PROFILE armed, and cleared altitude set.</div>
+          </div>
+        </div>
+
+        <div class="callout-row">Glare Shield Panel</div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">CPT EFIS Brightness &amp; Modes</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Flight Director / FPV</span></label></div><div class="item-right"><span class="item-action">ON</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">VOR / NAV / ILS</span></label></div><div class="item-right"><span class="item-action">NAV</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Decision Height</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">ALT SEL</span></label></div><div class="item-right"><span class="item-action">CRZ / CLEARED ALT</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">SPD/MACH</span></label></div><div class="item-right"><span class="item-action">SET V2</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">HDG SEL</span></label></div><div class="item-right"><span class="item-action">RWY HDG</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">AP MODES</span></label></div><div class="item-right"><span class="item-action">PROFILE &amp; NAV</span></div></div>
+
+        <div class="callout-row">Main Panel</div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Altimeters</span></label></div><div class="item-right"><span class="item-action">SET LOCAL</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">GPWS Test</span></label></div><div class="item-right"><span class="item-action">PERFORM</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Flaps/Slats Indicator</span></label></div><div class="item-right"><span class="item-action">CHECK</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Brakes / Anti-Skid</span></label></div><div class="item-right"><span class="item-action">NORM / ON</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Landing Elevation</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+
+        <div class="callout-row">Center Pedestal</div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">VOR / ILS Frequencies</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Speed Brakes</span></label></div><div class="item-right"><span class="item-action">RETRACTED</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Parking Brake</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+
+      </div>
+
+      <footer class="phase-footer">
+        <button class="btn phase-reset">Reset Section</button>
+        <button class="btn btn-primary phase-complete">Mark Complete</button>
+      </footer>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PHASE 4 — BEFORE START (DOWN TO THE LINE) -->
+    <!-- ========================================================= -->
+    <section class="phase">
+      <header class="phase-header">
+        <div class="phase-title-group">
+          <div class="phase-title">Before Start — Down to the Line</div>
+          <div class="phase-subtitle">Final cockpit prep before engine start</div>
+        </div>
+        <div class="phase-status">
+          <span class="status-dot"></span>
+          <span class="phase-toggle-icon">▶</span>
+        </div>
+      </header>
+
+      <div class="phase-body">
+
+        <div class="callout-row">Callout: “Before Start Checklist — Down to the Line”</div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Cockpit Prep</span></label></div><div class="item-right"><span class="item-action">COMPLETED</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Fuel Quantity</span></label></div><div class="item-right"><span class="item-action">CHECK</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">T.O. Data</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Landing Elevation</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Altimeters</span></label></div><div class="item-right"><span class="item-action">SET BOTH</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Brake Anti-Skid</span></label></div><div class="item-right"><span class="item-action">NORM/ON</span></div></div>
+
+      </div>
+
+      <footer class="phase-footer">
+        <button class="btn phase-reset">Reset Section</button>
+        <button class="btn btn-primary phase-complete">Mark Complete</button>
+      </footer>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PHASE 5 — BEFORE START (BELOW THE LINE) -->
+    <!-- ========================================================= -->
+    <section class="phase">
+      <header class="phase-header">
+        <div class="phase-title-group">
+          <div class="phase-title">Before Start — Below the Line</div>
+          <div class="phase-subtitle">Doors, beacon, and final clearance</div>
+        </div>
+        <div class="phase-status">
+          <span class="status-dot"></span>
+          <span class="phase-toggle-icon">▶</span>
+        </div>
+      </header>
+
+      <div class="phase-body">
+
+        <div class="callout-row">Callout: “Before Start Checklist — Below the Line”</div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Windows / Doors</span></label></div><div class="item-right"><span class="item-action">CLOSED</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Beacon</span></label></div><div class="item-right"><span class="item-action">ON</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Parking Brake</span></label></div><div class="item-right"><span class="item-action">AS REQ</span></div></div>
+
+      </div>
+
+      <footer class="phase-footer">
+        <button class="btn phase-reset">Reset Section</button>
+        <button class="btn btn-primary phase-complete">Mark Complete</button>
+      </footer>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PHASE 6 — PUSHBACK & ENGINE START -->
+    <!-- ========================================================= -->
+    <section class="phase">
+      <header class="phase-header">
+        <div class="phase-title-group">
+          <div class="phase-title">Pushback &amp; Engine Start</div>
+          <div class="phase-subtitle">Engine start sequence and monitoring</div>
+        </div>
+        <div class="phase-status">
+          <span class="status-dot"></span>
+          <span class="phase-toggle-icon">▶</span>
+        </div>
+      </header>
+
+      <div class="phase-body">
+
+        <div class="info-block">
+          <div class="info-header">
+            <span class="info-title">Info · Engine start sequence</span>
+            <span class="info-toggle">+</span>
+          </div>
+          <div class="info-content">
+            <div>At ~15% N2: move fuel lever ON. Monitor EGT, N1, N2, FF for stable idle.</div>
+          </div>
+        </div>
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Ignition Selector</span></label></div><div class="item-right"><span class="item-action">A or B</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Engine 2 Start</span></label></div><div class="item-right"><span class="item-action">START</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Engine 1 Start</span></label></div><div class="item-right"><span class="item-action">START</span></div></div>
+
+      </div>
+
+      <footer class="phase-footer">
+        <button class="btn phase-reset">Reset Section</button>
+        <button class="btn btn-primary phase-complete">Mark Complete</button>
+      </footer>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PHASE 7 — AFTER START / BEFORE TAXI -->
+    <!-- ========================================================= -->
+    <section class="phase">
+      <header class="phase-header">
+        <div class="phase-title-group">
+          <div class="phase-title">After Start / Before Taxi</div>
+          <div class="phase-subtitle">Configuring aircraft for taxi</div>
+        </div>
+        <div class="phase-status">
+          <span class="status-dot"></span>
+          <span class="phase-toggle-icon">▶</span>
+        </div>
+      </header>
+
+      <div class="phase-body">
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Ignition</span></label></div><div class="item-right"><span class="item-action">AS REQ / OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">APU Bleed</span></label></div><div class="item-right"><span class="item-action">OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">APU Master</span></label></div><div class="item-right"><span class="item-action">OFF</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Spoilers</span></label></div><div class="item-right"><span class="item-action">ARM</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Flaps</span></label></div><div class="item-right"><span class="item-action">SET FOR T.O.</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Elevator Trim</span></label></div><div class="item-right"><span class="item-action">SET</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Flight Controls</span></label></div><div class="item-right"><span class="item-action">CHECK</span></div></div>
+
+      </div>
+
+      <footer class="phase-footer">
+        <button class="btn phase-reset">Reset Section</button>
+        <button class="btn btn-primary phase-complete">Mark Complete</button>
+      </footer>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PHASE 8 — TAXI -->
+    <!-- ========================================================= -->
+    <section class="phase">
+      <header class="phase-header">
+        <div class="phase-title-group">
+          <div class="phase-title">Taxi</div>
+          <div class="phase-subtitle">Brake check, steering, and taxi lights</div>
+        </div>
+        <div class="phase-status">
+          <span class="status-dot"></span>
+          <span class="phase-toggle-icon">▶</span>
+        </div>
+      </header>
+
+      <div class="phase-body">
+
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Nose Lights</span></label></div><div class="item-right"><span class="item-action">TAXI</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">RWY Turnoff Lights</span></label></div><div class="item-right"><span class="item-action">AS REQ</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Brakes</span></label></div><div class="item-right"><span class="item-action">CHECK</span></div></div>
+        <div class="item-row"><div class="item-left"><label class="item-label"><input type="checkbox" class="item-checkbox"><span class="item-text">Steering</span></label></div><div class="item-right"><span class="item-action">CHECK</span></div></div>
+
+      </div>
+
+      <footer class="phase-footer">
+        <button class="btn phase-reset">Reset Section</button>
+        <button class="btn btn-primary phase-complete">Mark Complete</button>
+      </footer>
+    </section>
+	<!-- ========================================================= -->
+<!-- PHASE 9 — BEFORE TAKEOFF (DOWN TO THE LINE) -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Before Takeoff — Down to the Line</div>
+      <div class="phase-subtitle">Final configuration before entering the runway</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="callout-row">Callout: “Before Takeoff Checklist — Down to the Line”</div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Flight Controls</span></label></div>
+      <div class="item-right"><span class="item-action">CHECKED</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Flight Instruments</span></label></div>
+      <div class="item-right"><span class="item-action">CHECKED</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Briefing</span></label></div>
+      <div class="item-right"><span class="item-action">CONFIRMED</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">V1 / VR / V2 / FLEX TEMP</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Slats / Flaps</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">T.O. Config Test</span></label></div>
+      <div class="item-right"><span class="item-action">CHECKED</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 10 — BEFORE TAKEOFF (BELOW THE LINE) -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Before Takeoff — Below the Line</div>
+      <div class="phase-subtitle">Lights, transponder, ignition, and final checks</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="callout-row">Callout: “Before Takeoff Checklist — Below the Line”</div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Transponder</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">TCAS</span></label></div>
+      <div class="item-right"><span class="item-action">TA/RA</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Autobrake</span></label></div>
+      <div class="item-right"><span class="item-action">MAX</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Ignition</span></label></div>
+      <div class="item-right"><span class="item-action">AS REQ</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 11 — TAKEOFF -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Takeoff</div>
+      <div class="phase-subtitle">Thrust, rotation, and initial climbout</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="info-block">
+      <div class="info-header">
+        <span class="info-title">Info · Takeoff technique</span>
+        <span class="info-toggle">+</span>
+      </div>
+      <div class="info-content">
+        <div>Advance to ~40% N1, stabilize, then TOGA. Rotate at VR to ~15° pitch and follow SRS.</div>
+      </div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Thrust</span></label></div>
+      <div class="item-right"><span class="item-action">TOGA / FLEX</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Rotate</span></label></div>
+      <div class="item-right"><span class="item-action">AT VR</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Positive Rate</span></label></div>
+      <div class="item-right"><span class="item-action">GEAR UP</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 12 — AFTER TAKEOFF / CLIMB -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">After Takeoff / Climb</div>
+      <div class="phase-subtitle">Cleanup and climb configuration</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">TRP</span></label></div>
+      <div class="item-right"><span class="item-action">AUTO / CL</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Spoilers</span></label></div>
+      <div class="item-right"><span class="item-action">DISARM</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Flaps</span></label></div>
+      <div class="item-right"><span class="item-action">RETRACTED</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Landing Gear</span></label></div>
+      <div class="item-right"><span class="item-action">UP / NEUTRAL</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Packs</span></label></div>
+      <div class="item-right"><span class="item-action">ON</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">APU Bleed</span></label></div>
+      <div class="item-right"><span class="item-action">OFF</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 13 — CLIMB (10,000 FT) -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Climb — 10,000 ft</div>
+      <div class="phase-subtitle">Lights, signs, and climb configuration</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Landing Lights</span></label></div>
+      <div class="item-right"><span class="item-action">OFF / RETRACT</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Nose Light</span></label></div>
+      <div class="item-right"><span class="item-action">OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">RWY Turnoff Lights</span></label></div>
+      <div class="item-right"><span class="item-action">OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Seat Belt Signs</span></label></div>
+      <div class="item-right"><span class="item-action">AS DES / OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Terrain on ND</span></label></div>
+      <div class="item-right"><span class="item-action">OFF</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 14 — CRUISE -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Cruise</div>
+      <div class="phase-subtitle">Systems, fuel, and navigation monitoring</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="info-block">
+      <div class="info-header">
+        <span class="info-title">Info · Cruise monitoring</span>
+        <span class="info-toggle">+</span>
+      </div>
+      <div class="info-content">
+        <div>Monitor fuel balance, ECAM status, pressurization, and FMA modes. Cross-check TOD distance.</div>
+      </div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">TRP</span></label></div>
+      <div class="item-right"><span class="item-action">AUTO / CR</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Ignition</span></label></div>
+      <div class="item-right"><span class="item-action">AS REQ / OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Anti-Ice</span></label></div>
+      <div class="item-right"><span class="item-action">AS REQ</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Seat Belt Signs</span></label></div>
+      <div class="item-right"><span class="item-action">AS DES / OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Pressurization / Temps</span></label></div>
+      <div class="item-right"><span class="item-action">CHECK</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">FMAs</span></label></div>
+      <div class="item-right"><span class="item-action">CHECK</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Flight Plan</span></label></div>
+      <div class="item-right"><span class="item-action">MONITOR</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 15 — DESCENT PREPARATION (30 NM BEFORE TOD) -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Descent Preparation</div>
+      <div class="phase-subtitle">ATIS, approach setup, and landing data</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="info-block">
+      <div class="info-header">
+        <span class="info-title">Info · Descent planning</span>
+        <span class="info-toggle">+</span>
+      </div>
+      <div class="info-content">
+        <div>TOD rule of thumb: (Cruise Alt - Destination Alt) / 1000 × 3 + 15 NM.</div>
+      </div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Weather / ATIS</span></label></div>
+      <div class="item-right"><span class="item-action">OBTAIN</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Landing Data (MCDU)</span></label></div>
+      <div class="item-right"><span class="item-action">ENTER</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">STAR / Approach</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">ILS Frequency & Course</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">DH / MDA</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Autobrake</span></label></div>
+      <div class="item-right"><span class="item-action">LO / MED</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 16 — DESCENT -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Descent</div>
+      <div class="phase-subtitle">Profile descent, anti-ice, and lights</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Descent</span></label></div>
+      <div class="item-right"><span class="item-action">INITIATE</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Ignition</span></label></div>
+      <div class="item-right"><span class="item-action">AS REQ / OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Anti-Ice</span></label></div>
+      <div class="item-right"><span class="item-action">AS REQ</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Seat Belt Signs</span></label></div>
+      <div class="item-right"><span class="item-action">AS DES / ON</span></div>
+    </div>
+
+    <div class="callout-row">@ 10,000 ft</div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Landing Lights</span></label></div>
+      <div class="item-right"><span class="item-action">ON</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">RWY Turnoff Lights</span></label></div>
+      <div class="item-right"><span class="item-action">ON</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 17 — APPROACH -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Approach</div>
+      <div class="phase-subtitle">Minimums, signs, ECAM, and landing configuration</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="callout-row">Callout: “Approach Checklist”</div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Signs</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Briefing</span></label></div>
+      <div class="item-right"><span class="item-action">CONFIRMED</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">ECAM Status</span></label></div>
+      <div class="item-right"><span class="item-action">CHECKED</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Altimeters</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Minimums</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Ignition</span></label></div>
+      <div class="item-right"><span class="item-action">AS REQ</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 18 — ILS APPROACH -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">ILS Approach</div>
+      <div class="phase-subtitle">LOC/GS capture, flaps, gear, and final configuration</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="info-block">
+      <div class="info-header">
+        <span class="info-title">Info · ILS technique</span>
+        <span class="info-toggle">+</span>
+      </div>
+      <div class="info-content">
+        <div>Arm AP LAND mode on LOC intercept. Use Flaps 1 → 2 → 3 → 4 as speed reduces. Gear down by ~2000 ft AGL.</div>
+      </div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">VOR/NAV/ILS Switch</span></label></div>
+      <div class="item-right"><span class="item-action">ILS</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Flaps 1</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">LOC Capture</span></label></div>
+      <div class="item-right"><span class="item-action">VERIFY</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">GS Capture</span></label></div>
+      <div class="item-right"><span class="item-action">VERIFY</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Gear</span></label></div>
+      <div class="item-right"><span class="item-action">DOWN</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Flaps 3 / 4</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Spoilers</span></label></div>
+      <div class="item-right"><span class="item-action">ARM</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+<!-- ========================================================= -->
+<!-- PHASE 19 — LANDING -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Landing</div>
+      <div class="phase-subtitle">Flare, reverse, rollout, and braking</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="info-block">
+      <div class="info-header">
+        <span class="info-title">Info · Landing technique</span>
+        <span class="info-toggle">+</span>
+      </div>
+      <div class="info-content">
+        <div>At 30 ft: flare. Idle thrust. Reverse idle → max → idle at 80 kt. Stow reversers at 30 kt.</div>
+      </div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Thrust</span></label></div>
+      <div class="item-right"><span class="item-action">IDLE</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Reverse</span></label></div>
+      <div class="item-right"><span class="item-action">AS REQ</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Spoilers</span></label></div>
+      <div class="item-right"><span class="item-action">DEPLOY</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Autobrake</span></label></div>
+      <div class="item-right"><span class="item-action">MONITOR</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 20 — GO AROUND -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Go Around</div>
+      <div class="phase-subtitle">Thrust, pitch, cleanup, and missed approach</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="info-block">
+      <div class="info-header">
+        <span class="info-title">Info · Go-around technique</span>
+        <span class="info-toggle">+</span>
+      </div>
+      <div class="info-content">
+        <div>TOGA → pitch ~18° → follow SRS. Flaps 1 step, gear up, accelerate, clean up on schedule.</div>
+      </div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Thrust</span></label></div>
+      <div class="item-right"><span class="item-action">TOGA</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Pitch</span></label></div>
+      <div class="item-right"><span class="item-action">~18°</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Flaps</span></label></div>
+      <div class="item-right"><span class="item-action">REDUCE 1 STEP</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Gear</span></label></div>
+      <div class="item-right"><span class="item-action">UP</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 21 — AFTER LANDING -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">After Landing</div>
+      <div class="phase-subtitle">Cleanup and taxi-in configuration</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Landing Lights</span></label></div>
+      <div class="item-right"><span class="item-action">OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Flaps</span></label></div>
+      <div class="item-right"><span class="item-action">RETRACT</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Spoilers</span></label></div>
+      <div class="item-right"><span class="item-action">DISARM</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">APU</span></label></div>
+      <div class="item-right"><span class="item-action">START</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PHASE 22 — PARKING & SHUTDOWN -->
+<!-- ========================================================= -->
+<section class="phase">
+  <header class="phase-header">
+    <div class="phase-title-group">
+      <div class="phase-title">Parking & Shutdown</div>
+      <div class="phase-subtitle">Engines off, power transfer, and securing aircraft</div>
+    </div>
+    <div class="phase-status">
+      <span class="status-dot"></span>
+      <span class="phase-toggle-icon">▶</span>
+    </div>
+  </header>
+
+  <div class="phase-body">
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Parking Brake</span></label></div>
+      <div class="item-right"><span class="item-action">SET</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Engines</span></label></div>
+      <div class="item-right"><span class="item-action">SHUTDOWN</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Beacon</span></label></div>
+      <div class="item-right"><span class="item-action">OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">Fuel Pumps</span></label></div>
+      <div class="item-right"><span class="item-action">OFF</span></div>
+    </div>
+
+    <div class="item-row"><div class="item-left">
+      <label class="item-label"><input type="checkbox" class="item-checkbox">
+      <span class="item-text">External Power / APU</span></label></div>
+      <div class="item-right"><span class="item-action">AS REQ</span></div>
+    </div>
+
+  </div>
+
+  <footer class="phase-footer">
+    <button class="btn phase-reset">Reset Section</button>
+    <button class="btn btn-primary phase-complete">Mark Complete</button>
+  </footer>
+</section>
+
+  </div> <!-- END checklist-container -->
+  
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const phases = document.querySelectorAll(".phase");
+
+  phases.forEach(phase => {
+    const header = phase.querySelector(".phase-header");
+    const statusDot = phase.querySelector(".status-dot");
+    const checkboxes = phase.querySelectorAll(".item-checkbox");
+    const resetBtn = phase.querySelector(".phase-reset");
+    const completeBtn = phase.querySelector(".phase-complete");
+    const infoBlocks = phase.querySelectorAll(".info-block");
+
+    header.addEventListener("click", (e) => {
+      if (e.target.closest("button") || e.target.closest("input") || e.target.closest(".info-block")) return;
+      phase.classList.toggle("collapsed");
+    });
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener("change", () => {
+        const row = cb.closest(".item-row");
+        if (row) row.classList.toggle("item-checked", cb.checked);
+        updatePhaseStatus();
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        checkboxes.forEach(cb => {
+          cb.checked = false;
+          const row = cb.closest(".item-row");
+          if (row) row.classList.remove("item-checked");
+        });
+        statusDot.classList.remove("complete");
+      });
+    }
+
+    if (completeBtn) {
+      completeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        checkboxes.forEach(cb => {
+          cb.checked = true;
+          const row = cb.closest(".item-row");
+          if (row) row.classList.add("item-checked");
+        });
+        statusDot.classList.add("complete");
+      });
+    }
+
+    infoBlocks.forEach(block => {
+      const header = block.querySelector(".info-header");
+      header.addEventListener("click", () => {
+        block.classList.toggle("expanded");
+      });
+    });
+
+    function updatePhaseStatus() {
+      const allChecked = [...checkboxes].every(cb => cb.checked);
+      if (allChecked) statusDot.classList.add("complete");
+      else statusDot.classList.remove("complete");
+    }
+  });
+
+  // PWA: register service worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(console.error);
+  }
+});
+</script>
+
+</body>
+</html>
+
